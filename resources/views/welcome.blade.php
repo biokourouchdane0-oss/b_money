@@ -59,7 +59,6 @@
     <section class="container py-5" id="services">
         <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
             <div><div class="eyebrow">Tout au même endroit</div><h2 class="display-6 fw-bold mt-2 mb-0">Votre quotidien, plus simple.</h2></div>
-            <a class="link-success fw-semibold" href="{{ route('admin.home') }}">Accès administration →</a>
         </div>
         <div class="row g-4">
             <div class="col-md-4"><article class="card feature-card h-100 p-4"><div class="feature-icon">↗</div><h3 class="h5 fw-bold mt-4">Envoyez & recevez</h3><p class="text-bm-muted mb-0">Retrouvez vos transferts avec le destinataire, l’heure et une référence unique.</p></article></div>

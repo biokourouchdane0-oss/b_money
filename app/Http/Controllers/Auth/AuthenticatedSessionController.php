@@ -48,7 +48,11 @@ class AuthenticatedSessionController extends Controller
             throw ValidationException::withMessages(['email' => 'Ce compte est suspendu. Contactez le support.']);
         }
 
-        return redirect()->intended(route('client.home'));
+        $dashboard = Auth::user()->isAdministrator()
+            ? route('admin.home')
+            : route('client.home');
+
+        return redirect()->intended($dashboard);
     }
 
     public function destroy(Request $request): RedirectResponse
