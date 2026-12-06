@@ -106,7 +106,7 @@
                 @php($isDeposit = $transaction->type === 'deposit')
                 <div class="transaction-row">
                     <div><div class="who">{{ $isDeposit ? 'Dépôt KKiaPay' : ($isIncoming ? 'Reçu de '.($transaction->sender?->name ?? 'un compte B Money') : 'Envoyé à '.($transaction->recipient?->name ?? 'un compte B Money')) }}</div>@if ($transaction->description)<div class="meta">{{ $isDeposit ? $transaction->description : 'Message : '.$transaction->description }}</div>@endif</div>
-                    <div class="meta">{{ $transaction->created_at->format('d/m/Y · H:i') }}<br>Réf. {{ $transaction->reference }} · {{ $transaction->status === 'completed' ? 'Terminé' : $transaction->status }}</div>
+                    <div class="meta">{{ $transaction->created_at->format('d/m/Y · H:i') }}<br>Réf. {{ $transaction->reference }} · {{ __('b-money.transaction_status.'.$transaction->status) }}</div>
                     <div class="amount {{ $isIncoming ? 'money-in' : 'money-out' }}">{{ $isIncoming ? '+' : '−' }} {{ number_format($transaction->amount_minor, 0, ',', ' ') }} {{ $transaction->currency }}</div>
                 </div>
             @empty
@@ -233,7 +233,7 @@
                     showMessage(confirmation.message, true);
                     window.setTimeout(() => window.location.reload(), 1200);
                 } catch (error) {
-                    showMessage(error.message || 'Vérification impossible. Le dépôt reste en attente.');
+                    showMessage(error instanceof TypeError ? 'Impossible de joindre B Money pour vérifier le paiement. Le dépôt reste en attente.' : (error.message || 'Vérification impossible. Le dépôt reste en attente.'));
                     busy = false;
                     submit.disabled = false;
                     submit.textContent = 'Réessayer le paiement Sandbox';
@@ -241,7 +241,7 @@
             });
 
             window.addFailedListener((error) => {
-                showMessage(error?.message || 'Le paiement Sandbox a échoué ou a été annulé. Aucun solde n’a été crédité.');
+                showMessage('Le paiement Sandbox a échoué ou a été annulé. Aucun solde n’a été crédité.');
                 busy = false;
                 submit.disabled = false;
                 submit.textContent = 'Réessayer le paiement Sandbox';
@@ -262,7 +262,7 @@
                 paymentmethod: ['momo', 'card'],
             });
         } catch (error) {
-            showMessage(error.message || 'Une erreur est survenue. Réessaie.');
+            showMessage(error instanceof TypeError ? 'Impossible de contacter B Money. Vérifie ta connexion et réessaie.' : (error.message || 'Une erreur est survenue. Réessaie.'));
             busy = false;
             submit.disabled = false;
             submit.textContent = 'Ouvrir le paiement Sandbox';

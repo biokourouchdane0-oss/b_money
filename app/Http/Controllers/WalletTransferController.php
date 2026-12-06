@@ -36,7 +36,7 @@ class WalletTransferController extends Controller
                 ]);
             }
 
-            // Lock user rows in a stable order so account-status changes cannot race a transfer.
+            // Verrouille les comptes dans un ordre fixe pour éviter les conflits avec un changement de statut simultané.
             $users = User::query()
                 ->whereIn('id', [$senderId, $recipientId])
                 ->orderBy('id')

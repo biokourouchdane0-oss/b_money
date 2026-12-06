@@ -30,7 +30,7 @@ self.addEventListener('fetch', (event) => {
     const url = new URL(request.url);
     if (url.origin !== self.location.origin) return;
 
-    // Never cache private account, QR, or payment pages and never cache POST requests.
+    // Ne jamais mettre en cache les comptes, les QR codes, les paiements ou les requêtes POST.
     if (/^\/(espace-client|administration|connexion|inscription)(\/|$)/.test(url.pathname)) return;
 
     if (request.mode === 'navigate' && url.pathname === '/') {
