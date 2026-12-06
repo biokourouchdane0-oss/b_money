@@ -18,7 +18,12 @@ class DashboardController extends Controller
             ->latest()
             ->paginate(10);
 
-        return view('client', compact('user', 'transactions'));
+        $kkiapayConfigured = config('services.kkiapay.sandbox')
+            && filled(config('services.kkiapay.public_key'))
+            && filled(config('services.kkiapay.private_key'))
+            && filled(config('services.kkiapay.secret'));
+
+        return view('client', compact('user', 'transactions', 'kkiapayConfigured'));
     }
 
     public function administration(): View

@@ -33,7 +33,24 @@ Seuls les comptes de rôle `admin` ouvrent `/administration`. Les nouveaux compt
 - QR code SVG privé (lecture du numéro B Money uniquement) et lien de téléchargement.
 - Transferts internes entre comptes B Money actifs : vérification du bénéficiaire et du solde, verrouillage des portefeuilles, mise à jour atomique, référence unique et message visible dans l'historique des deux comptes.
 - Administration protégée par rôle, avec activation/suspension des comptes et journalisation des changements de statut.
-- Les dépôts et retraits par carte ou réseau externe nécessitent encore la configuration d'un prestataire de paiement. Aucun paiement externe ni notification SMS/e-mail n'est simulé.
+- Les dépôts par carte ou Mobile Money peuvent être testés avec KKiaPay Sandbox. Les retraits réels et notifications SMS/e-mail ne sont pas encore branchés.
+
+## Simuler un dépôt avec KKiaPay Sandbox
+
+1. Crée un compte marchand KKiaPay et récupère les trois clés **Sandbox** dans le tableau de bord développeur.
+2. Place-les uniquement dans ton fichier local `.env` (ne les publie jamais sur GitHub) :
+
+```dotenv
+KKIAPAY_PUBLIC_KEY=ta_cle_publique_de_test
+KKIAPAY_PRIVATE_KEY=ta_cle_privee_de_test
+KKIAPAY_SECRET=ton_secret_de_test
+KKIAPAY_SANDBOX=true
+```
+
+3. Dans le terminal ouvert à la racine du projet, exécute `php artisan config:clear`, puis `php artisan serve`.
+4. Connecte-toi avec un compte B Money actif, choisis un montant et lance le dépôt Sandbox. Utilise les moyens de paiement fictifs fournis par le guide officiel KKiaPay.
+
+Le portefeuille n'est crédité qu'après vérification serveur du statut, de la référence partenaire et du montant auprès de KKiaPay. Le mode Sandbox simule des paiements et ne doit pas être basculé en mode live sans configuration et vérifications supplémentaires.
 
 ## Créer un administrateur
 

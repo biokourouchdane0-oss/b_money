@@ -73,8 +73,25 @@
                 <div class="qr-info"><div class="wallet-number">{{ $user->wallet?->number ?? 'QR indisponible' }}</div><div class="help">Le QR code contient uniquement le numéro. Il ne déclenche aucun paiement.</div><a class="download" href="{{ route('client.qr', ['download' => 1]) }}">Télécharger le QR code</a></div>
             </div>
             <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
-            <h2>Dépôts et retraits</h2>
-            <p class="muted">Carte bancaire et réseaux partenaires : le service sera activé lorsqu’un prestataire de paiement sera configuré.</p>
+            <h2>Dépôt de test avec KKiaPay</h2>
+            <p class="muted">Mode Sandbox : les paiements sont fictifs. Le portefeuille est crédité uniquement après vérification côté serveur par KKiaPay.</p>
+            @if ($user->account_status === 'active' && $kkiapayConfigured)
+                <form id="kkiapay-deposit-form" method="POST" action="{{ route('client.deposit.start') }}">
+                    @csrf
+                    <label class="field" for="deposit-amount">Montant à simuler ({{ $user->wallet?->currency ?? 'XOF' }})</label>
+                    <input class="input" id="deposit-amount" name="amount" type="number" inputmode="numeric" min="1" max="100000000" step="1" placeholder="Ex. 5000" required>
+                    <button class="send" id="deposit-submit" type="submit">Ouvrir le paiement Sandbox</button>
+                </form>
+                <div class="help">Tu peux choisir le paiement par carte ou Mobile Money dans la fenêtre KKiaPay.</div>
+                <div id="deposit-message" class="notice" role="status" aria-live="polite" hidden></div>
+            @elseif ($user->account_status === 'active')
+                <div class="notice warn">Ajoute les trois clés KKiaPay Sandbox dans ton fichier local <code>.env</code> pour activer la simulation. Ne partage jamais les clés privées ou secrètes.</div>
+            @else
+                <span class="tag">Validation du compte requise</span>
+            @endif
+            <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+            <h2>Retrait</h2>
+            <p class="muted">Les retraits ne sont pas encore connectés à KKiaPay.</p>
             <span class="tag">Non disponible pour le moment</span>
         </article>
     </section>
@@ -85,8 +102,9 @@
         <div class="table-scroll">
             @forelse ($transactions as $transaction)
                 @php($isIncoming = $transaction->recipient_id === $user->id)
+                @php($isDeposit = $transaction->type === 'deposit')
                 <div class="row">
-                    <div><div class="who">{{ $isIncoming ? 'Reçu de '.($transaction->sender?->name ?? 'un compte B Money') : 'Envoyé à '.($transaction->recipient?->name ?? 'un compte B Money') }}</div>@if ($transaction->description)<div class="meta">Message : {{ $transaction->description }}</div>@endif</div>
+                    <div><div class="who">{{ $isDeposit ? 'Dépôt KKiaPay' : ($isIncoming ? 'Reçu de '.($transaction->sender?->name ?? 'un compte B Money') : 'Envoyé à '.($transaction->recipient?->name ?? 'un compte B Money')) }}</div>@if ($transaction->description)<div class="meta">{{ $isDeposit ? $transaction->description : 'Message : '.$transaction->description }}</div>@endif</div>
                     <div class="meta">{{ $transaction->created_at->format('d/m/Y · H:i') }}<br>Réf. {{ $transaction->reference }} · {{ $transaction->status === 'completed' ? 'Terminé' : $transaction->status }}</div>
                     <div class="amount {{ $isIncoming ? 'money-in' : 'money-out' }}">{{ $isIncoming ? '+' : '−' }} {{ number_format($transaction->amount_minor, 0, ',', ' ') }} {{ $transaction->currency }}</div>
                 </div>
@@ -157,5 +175,100 @@
     window.addEventListener('pagehide', stopCamera);
 })();
 </script>
+@if ($kkiapayConfigured && $user->account_status === 'active')
+<script src="https://cdn.kkiapay.me/k.js"></script>
+<script>
+(() => {
+    const form = document.getElementById('kkiapay-deposit-form');
+    const message = document.getElementById('deposit-message');
+    const submit = document.getElementById('deposit-submit');
+    if (!form || !message || !submit) return;
+
+    let busy = false;
+    const showMessage = (text, ok = false) => {
+        message.textContent = text;
+        message.className = `notice ${ok ? 'ok' : 'error'}`;
+        message.hidden = false;
+    };
+    const csrf = form.querySelector('input[name="_token"]')?.value;
+
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (busy) return;
+        busy = true;
+        submit.disabled = true;
+        submit.textContent = 'Préparation du paiement…';
+        message.hidden = true;
+
+        try {
+            const startResponse = await fetch(form.action, {
+                method: 'POST',
+                headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
+                body: new FormData(form),
+            });
+            const payment = await startResponse.json();
+            if (!startResponse.ok) throw new Error(payment.message || payment.errors?.amount?.[0] || 'Impossible de préparer le paiement.');
+            if (typeof window.openKkiapayWidget !== 'function') throw new Error('Le module KKiaPay ne s’est pas chargé. Recharge la page et réessaie.');
+
+            window.addSuccessListener(async (result) => {
+                const providerId = result?.transactionId || result?.transaction_id;
+                if (!providerId) {
+                    showMessage('KKiaPay n’a pas renvoyé de référence de paiement. Aucun solde n’a été crédité.');
+                    busy = false;
+                    submit.disabled = false;
+                    submit.textContent = 'Réessayer le paiement Sandbox';
+                    return;
+                }
+
+                showMessage('Paiement reçu par KKiaPay ; vérification sécurisée en cours…', true);
+                try {
+                    const confirmResponse = await fetch(payment.confirm_url, {
+                        method: 'POST',
+                        headers: { 'Accept': 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf },
+                        body: JSON.stringify({ provider_transaction_id: providerId }),
+                    });
+                    const confirmation = await confirmResponse.json();
+                    if (!confirmResponse.ok || !confirmation.ok) throw new Error(confirmation.message || 'Le paiement reste en attente de vérification.');
+                    showMessage(confirmation.message, true);
+                    window.setTimeout(() => window.location.reload(), 1200);
+                } catch (error) {
+                    showMessage(error.message || 'Vérification impossible. Le dépôt reste en attente.');
+                    busy = false;
+                    submit.disabled = false;
+                    submit.textContent = 'Réessayer le paiement Sandbox';
+                }
+            });
+
+            window.addFailedListener((error) => {
+                showMessage(error?.message || 'Le paiement Sandbox a échoué ou a été annulé. Aucun solde n’a été crédité.');
+                busy = false;
+                submit.disabled = false;
+                submit.textContent = 'Réessayer le paiement Sandbox';
+            });
+
+            submit.textContent = 'Paiement KKiaPay ouvert';
+            window.openKkiapayWidget({
+                amount: Number(payment.amount),
+                key: payment.key,
+                sandbox: true,
+                partnerId: payment.reference,
+                data: payment.reference,
+                position: 'center',
+                theme: '#08784e',
+                name: payment.name,
+                email: payment.email,
+                phone: payment.phone,
+                paymentmethod: ['momo', 'card'],
+            });
+        } catch (error) {
+            showMessage(error.message || 'Une erreur est survenue. Réessaie.');
+            busy = false;
+            submit.disabled = false;
+            submit.textContent = 'Ouvrir le paiement Sandbox';
+        }
+    });
+})();
+</script>
+@endif
 </body>
 </html>

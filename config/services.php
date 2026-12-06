@@ -35,4 +35,14 @@ return [
         ],
     ],
 
+    'kkiapay' => [
+        'public_key' => env('KKIAPAY_PUBLIC_KEY'),
+        'private_key' => env('KKIAPAY_PRIVATE_KEY'),
+        'secret' => env('KKIAPAY_SECRET'),
+        'sandbox' => (bool) env('KKIAPAY_SANDBOX', true),
+        'base_url' => env('KKIAPAY_SANDBOX', true)
+            ? 'https://api-sandbox.kkiapay.me'
+            : 'https://api.kkiapay.me',
+    ],
+
 ];
