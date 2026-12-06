@@ -52,6 +52,10 @@ KKIAPAY_SANDBOX=true
 
 Le portefeuille n'est crédité qu'après vérification serveur du statut, de la référence partenaire et du montant auprès de KKiaPay. Le mode Sandbox simule des paiements et ne doit pas être basculé en mode live sans configuration et vérifications supplémentaires.
 
+## Installer B Money sur un téléphone
+
+B Money est une application web progressive installable depuis le navigateur. Sur Android, ouvre le site en HTTPS dans Chrome puis choisis **Installer l'application** ou **Ajouter à l'écran d'accueil**. Sur iPhone, ouvre le site en HTTPS dans Safari, touche **Partager**, puis **Sur l'écran d'accueil**. L'adresse locale `bmoney.localhost` ne fonctionne que sur l'ordinateur qui exécute Laravel ; pour l'installation depuis un téléphone, publie l'application sur un domaine HTTPS accessible au téléphone. Les pages de compte et les transactions ne sont jamais mises en cache hors ligne.
+
 ## Créer un administrateur
 
 Inscris d'abord le compte normalement, puis remplace l'adresse ci-dessous par son adresse e-mail dans Tinker :

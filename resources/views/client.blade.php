@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="fr">
 <head>
+@include('partials.pwa-head')
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Mon espace · B Money</title>
