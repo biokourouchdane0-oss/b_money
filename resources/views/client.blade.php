@@ -14,59 +14,59 @@
         .notice{padding:13px 16px;border-radius:12px;margin:16px 0}.notice.ok{background:var(--mint);color:var(--green)}.notice.warn{background:var(--amber);color:#614e0c}.notice.error{background:#fff0ec;color:var(--red)}
         .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;min-width:0}.card h2{font-size:18px;margin:0 0 6px;letter-spacing:-.3px}.card p{margin:0 0 15px}.field{display:block;margin:14px 0 6px;font-size:13px;font-weight:700}.input{width:100%;border:1px solid #d7e2da;border-radius:10px;padding:12px 13px;font:inherit;background:white}.input:focus{outline:3px solid #08784e25;border-color:var(--green)}.help{font-size:12px;color:var(--muted);margin-top:6px}.send{margin-top:16px;border:0;border-radius:10px;background:var(--green);color:white;padding:12px 17px;font:inherit;font-weight:750;cursor:pointer}.send:hover{background:#066542}.scan{margin-top:10px;border:1px solid #d7e2da;border-radius:9px;background:white;color:var(--green);padding:9px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.scanner{display:block;width:100%;max-height:280px;object-fit:cover;border-radius:12px;margin-top:12px;background:#10251c}.scanner[hidden]{display:none}.error-text{color:var(--red);font-size:12px;margin-top:5px}.disabled{opacity:.72}
         .qr-layout{display:flex;gap:18px;align-items:center}.qr{width:150px;height:150px;background:#fff;border:1px solid var(--line);border-radius:14px;display:grid;place-items:center;flex:0 0 150px}.qr img{width:136px;height:136px}.qr-info{min-width:0}.wallet-number{font-weight:800;font-size:18px;overflow-wrap:anywhere}.download{display:inline-flex;margin-top:12px;padding:9px 12px;border-radius:9px;background:var(--mint);font-size:13px;font-weight:700;text-decoration:none}
-        .history{margin-top:18px}.table-scroll{overflow:auto}.row{display:grid;grid-template-columns:minmax(180px,1fr) minmax(130px,.7fr) minmax(110px,.5fr);gap:12px;align-items:center;border-top:1px solid #edf1ee;padding:14px 0}.row:first-of-type{margin-top:12px}.who{font-weight:700}.meta{font-size:12px;color:var(--muted);overflow-wrap:anywhere}.amount{text-align:right;font-weight:800;white-space:nowrap}.money-in{color:var(--green)}.money-out{color:var(--ink)}.empty{color:var(--muted);padding:25px 8px;text-align:center}.pagination{padding-top:14px}.personal-id{margin:20px 0;color:var(--muted);font-size:13px}
-        @media(max-width:720px){.wrap{margin:24px auto}.grid{grid-template-columns:1fr}.hero{align-items:flex-start;flex-direction:column;padding:24px}.row{grid-template-columns:1fr auto;gap:5px}.row .meta{grid-column:1/-1;grid-row:2}.amount{grid-column:2;grid-row:1}.qr-layout{align-items:flex-start;flex-direction:column}}
+        .history{margin-top:18px}.table-scroll{overflow:auto}.row{display:grid;grid-template-columns:minmax(180px,1fr) minmax(130px,.7fr) minmax(110px,.5fr);gap:12px;align-items:center;border-top:1px solid #edf1ee;padding:14px 0}.transaction-row:first-of-type{margin-top:12px}.who{font-weight:700}.meta{font-size:12px;color:var(--muted);overflow-wrap:anywhere}.amount{text-align:right;font-weight:800;white-space:nowrap}.money-in{color:var(--green)}.money-out{color:var(--ink)}.empty{color:var(--muted);padding:25px 8px;text-align:center}.pagination{padding-top:14px}.personal-id{margin:20px 0;color:var(--muted);font-size:13px}
+        @media(max-width:720px){.wrap{margin:24px auto}.grid{grid-template-columns:1fr}.hero{align-items:flex-start;flex-direction:column;padding:24px}.transaction-row{grid-template-columns:1fr auto;gap:5px}.transaction-row .meta{grid-column:1/-1;grid-row:2}.amount{grid-column:2;grid-row:1}.qr-layout{align-items:flex-start;flex-direction:column}}
     </style>
 </head>
 <body>
-<header class="top">
+<header class="top navbar bg-white shadow-sm">
     <a class="brand" href="{{ route('home') }}">b•money.</a>
     <span>{{ $user->name }}</span>
     <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit">Se déconnecter</button></form>
 </header>
 
-<main class="wrap">
+<main class="wrap container">
     <p class="eyebrow">Mon espace B Money</p>
-    @if (session('status'))<div class="notice ok" role="status">{{ session('status') }}</div>@endif
-    @if (session('error'))<div class="notice error" role="alert">{{ session('error') }}</div>@endif
-    @if ($errors->has('transfer'))<div class="notice error" role="alert">{{ $errors->first('transfer') }}</div>@endif
+    @if (session('status'))<div class="notice ok alert alert-success" role="status">{{ session('status') }}</div>@endif
+    @if (session('error'))<div class="notice error alert alert-danger" role="alert">{{ session('error') }}</div>@endif
+    @if ($errors->has('transfer'))<div class="notice error alert alert-danger" role="alert">{{ $errors->first('transfer') }}</div>@endif
     @if ($user->account_status !== 'active')
-        <div class="notice warn">Ton compte est en attente de vérification. Les transferts sont disponibles après validation par l’administration.</div>
+        <div class="notice warn alert alert-warning">Ton compte est en attente de vérification. Les transferts sont disponibles après validation par l’administration.</div>
     @endif
 
-    <section class="hero">
+    <section class="hero shadow-sm">
         <div><small>SOLDE DISPONIBLE</small><h1>{{ number_format($user->wallet?->balance_minor ?? 0, 0, ',', ' ') }} {{ $user->wallet?->currency ?? 'XOF' }}</h1><div class="number">Numéro B Money · {{ $user->wallet?->number ?? 'En préparation' }}</div></div>
         <span class="status-pill">{{ $user->account_status === 'active' ? 'Compte actif' : ($user->account_status === 'suspended' ? 'Compte suspendu' : 'Vérification en cours') }}</span>
     </section>
 
     <section class="grid" aria-label="Services du portefeuille">
-        <article class="card">
+        <article class="card shadow-sm">
             <h2>Envoyer de l’argent</h2>
             <p class="muted">Transfert interne instantané vers un portefeuille B Money actif.</p>
             @if ($user->account_status === 'active')
                 <form method="POST" action="{{ route('client.transfer') }}">
                     @csrf
                     <label class="field" for="recipient_number">Numéro B Money du destinataire</label>
-                    <input class="input" id="recipient_number" name="recipient_number" type="tel" inputmode="tel" autocomplete="off" value="{{ old('recipient_number') }}" placeholder="+221…" required maxlength="24" aria-describedby="recipient-help">
+                    <input class="input form-control" id="recipient_number" name="recipient_number" type="tel" inputmode="tel" autocomplete="off" value="{{ old('recipient_number') }}" placeholder="+221…" required maxlength="24" aria-describedby="recipient-help">
                     @error('recipient_number')<div class="error-text">{{ $message }}</div>@enderror
                     <div class="help" id="recipient-help">Scanne son QR code ou saisis le numéro associé à son compte.</div>
-                    <button class="scan" type="button" id="scan-qr">Scanner un QR code</button>
+                    <button class="scan btn btn-outline-success" type="button" id="scan-qr">Scanner un QR code</button>
                     <video class="scanner" id="qr-camera" playsinline muted hidden aria-label="Aperçu de la caméra pour scanner un QR code"></video>
                     <label class="field" for="amount">Montant à envoyer (XOF)</label>
-                    <input class="input" id="amount" name="amount" type="number" inputmode="numeric" min="1" max="100000000" step="1" value="{{ old('amount') }}" placeholder="Ex. 5000" required>
+                    <input class="input form-control" id="amount" name="amount" type="number" inputmode="numeric" min="1" max="100000000" step="1" value="{{ old('amount') }}" placeholder="Ex. 5000" required>
                     @error('amount')<div class="error-text">{{ $message }}</div>@enderror
                     <label class="field" for="message">Message au destinataire (facultatif)</label>
-                    <input class="input" id="message" name="message" type="text" maxlength="160" value="{{ old('message') }}" placeholder="Ex. Partage du déjeuner">
+                    <input class="input form-control" id="message" name="message" type="text" maxlength="160" value="{{ old('message') }}" placeholder="Ex. Partage du déjeuner">
                     @error('message')<div class="error-text">{{ $message }}</div>@enderror
-                    <button class="send" type="submit">Envoyer le transfert</button>
+                    <button class="send btn btn-success" type="submit">Envoyer le transfert</button>
                     <div class="help">Le transfert est enregistré dans l’historique des deux comptes avec la date, l’heure et sa référence.</div>
                 </form>
             @else
-                <p class="tag disabled">Validation du compte requise</p>
+                <p class="tag badge rounded-pill disabled">Validation du compte requise</p>
             @endif
         </article>
 
-        <article class="card">
+        <article class="card shadow-sm">
             <h2>Mon QR B Money</h2>
             <p class="muted">Partage ce code pour indiquer ton numéro de portefeuille.</p>
             <div class="qr-layout">
@@ -80,13 +80,13 @@
                 <form id="kkiapay-deposit-form" method="POST" action="{{ route('client.deposit.start') }}">
                     @csrf
                     <label class="field" for="deposit-amount">Montant à simuler ({{ $user->wallet?->currency ?? 'XOF' }})</label>
-                    <input class="input" id="deposit-amount" name="amount" type="number" inputmode="numeric" min="1" max="100000000" step="1" placeholder="Ex. 5000" required>
-                    <button class="send" id="deposit-submit" type="submit">Ouvrir le paiement Sandbox</button>
+                    <input class="input form-control" id="deposit-amount" name="amount" type="number" inputmode="numeric" min="1" max="100000000" step="1" placeholder="Ex. 5000" required>
+                    <button class="send btn btn-success" id="deposit-submit" type="submit">Ouvrir le paiement Sandbox</button>
                 </form>
                 <div class="help">Tu peux choisir le paiement par carte ou Mobile Money dans la fenêtre KKiaPay.</div>
                 <div id="deposit-message" class="notice" role="status" aria-live="polite" hidden></div>
             @elseif ($user->account_status === 'active')
-                <div class="notice warn">Ajoute les trois clés KKiaPay Sandbox dans ton fichier local <code>.env</code> pour activer la simulation. Ne partage jamais les clés privées ou secrètes.</div>
+                <div class="notice warn alert alert-warning">Ajoute les trois clés KKiaPay Sandbox dans ton fichier local <code>.env</code> pour activer la simulation. Ne partage jamais les clés privées ou secrètes.</div>
             @else
                 <span class="tag">Validation du compte requise</span>
             @endif
@@ -97,14 +97,14 @@
         </article>
     </section>
 
-    <section class="card history">
+    <section class="card history shadow-sm">
         <h2>Historique des transactions</h2>
         <p class="muted">Les transferts reçus et envoyés apparaissent automatiquement ici.</p>
         <div class="table-scroll">
             @forelse ($transactions as $transaction)
                 @php($isIncoming = $transaction->recipient_id === $user->id)
                 @php($isDeposit = $transaction->type === 'deposit')
-                <div class="row">
+                <div class="transaction-row">
                     <div><div class="who">{{ $isDeposit ? 'Dépôt KKiaPay' : ($isIncoming ? 'Reçu de '.($transaction->sender?->name ?? 'un compte B Money') : 'Envoyé à '.($transaction->recipient?->name ?? 'un compte B Money')) }}</div>@if ($transaction->description)<div class="meta">{{ $isDeposit ? $transaction->description : 'Message : '.$transaction->description }}</div>@endif</div>
                     <div class="meta">{{ $transaction->created_at->format('d/m/Y · H:i') }}<br>Réf. {{ $transaction->reference }} · {{ $transaction->status === 'completed' ? 'Terminé' : $transaction->status }}</div>
                     <div class="amount {{ $isIncoming ? 'money-in' : 'money-out' }}">{{ $isIncoming ? '+' : '−' }} {{ number_format($transaction->amount_minor, 0, ',', ' ') }} {{ $transaction->currency }}</div>
