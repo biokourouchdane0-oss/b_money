@@ -1,8 +1,3 @@
-# b_money
-juste un projet
-
----
-
 # B Money — prototype Laravel
 
 ## Installation locale (Windows / XAMPP)
@@ -36,8 +31,18 @@ Seuls les comptes de rôle `admin` ouvrent `/administration`. Les nouveaux compt
 - Identifiant B Money généré à l'inscription, compte et portefeuille associés.
 - Espace client affichant le solde et l'historique issu de la base.
 - QR code SVG privé (lecture du numéro B Money uniquement) et lien de téléchargement.
+- Transferts internes entre comptes B Money actifs : vérification du bénéficiaire et du solde, verrouillage des portefeuilles, mise à jour atomique, référence unique et message visible dans l'historique des deux comptes.
 - Administration protégée par rôle, avec activation/suspension des comptes et journalisation des changements de statut.
-- Dépôts, retraits, QR de paiement réel, notifications SMS/e-mail et transferts ne sont pas encore branchés. Les mouvements d'argent ne doivent pas être simulés comme s'ils étaient réels.
+- Les dépôts et retraits par carte ou réseau externe nécessitent encore la configuration d'un prestataire de paiement. Aucun paiement externe ni notification SMS/e-mail n'est simulé.
 
+## Créer un administrateur
+
+Inscris d'abord le compte normalement, puis remplace l'adresse ci-dessous par son adresse e-mail dans Tinker :
+
+```powershell
+php artisan tinker --execute="App\Models\User::where('email', 'admin@example.com')->update(['role' => 'admin', 'account_status' => 'active']);"
+```
+
+Connecte-toi avec ce compte puis ouvre `/administration` pour valider les autres comptes.
 
 
